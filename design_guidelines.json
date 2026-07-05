@@ -1,0 +1,79 @@
+{
+  "theme": "light",
+  "archetype": "Swiss & High-Contrast (Archetype 4)",
+  "design_philosophy": "Objective, rigid, and functional. Information is paramount. Color is used solely for function and guiding action. Heavy use of grid borders to expose structure.",
+  "typography": {
+    "headings": {
+      "fontFamily": "Chivo, sans-serif",
+      "style": "Use tight letter spacing (tracking-tight) for all headings above 32px. Use font-black for top-level headers and font-normal for structural headers. Never center by default."
+    },
+    "body": {
+      "fontFamily": "IBM Plex Sans, sans-serif",
+      "style": "Clean, highly legible, geometric sans."
+    },
+    "mono": {
+      "fontFamily": "JetBrains Mono, monospace",
+      "style": "Use for URLs, meta tags, statistics, overlines, and 'What was filtered' transparency panel."
+    }
+  },
+  "colors": {
+    "background": "#FAFAFA",
+    "foreground": "#111111",
+    "card": "#FFFFFF",
+    "card_foreground": "#111111",
+    "border": "#E5E5E5",
+    "primary": "#111111",
+    "primary_foreground": "#FAFAFA",
+    "muted": "#F3F4F6",
+    "muted_foreground": "#6B7280",
+    "accent_red": "#E63946",
+    "accent_blue": "#1D3557",
+    "accent_yellow": "#F4A261",
+    "usage_rules": "95% of UI should be monochrome. Use accent_red for filtered/blocked indicators, accent_blue for AI synthesis highlighting, and accent_yellow for warning/anonymous mode."
+  },
+  "layout": {
+    "spacing_scale": "Generous spacing philosophy: use p-6, p-8, p-12 for major sections.",
+    "grid_system": "The 'Control Room' grid layout. Side-by-side layout: grid-cols-1 lg:grid-cols-12.",
+    "sidebar": "col-span-3 (Filters and Settings)",
+    "main_content": "col-span-6 (Search Results)",
+    "right_panel": "col-span-3 (AI Synthesis / Transparency Panel)",
+    "compare_mode": "When active, main_content and right_panel split evenly (col-span-4 each) for side-by-side Google vs. Filtered results.",
+    "borders": "Grid Borders (The Technical Look). Container uses border-collapse style. border-r and border-b on grid items with subtle border-border color."
+  },
+  "components": {
+    "search_bar": "Massive, high contrast. Use text-2xl or text-3xl for the input text, 1px black border, sharp edges.",
+    "buttons": "Flat, sharp corners (rounded-none or max rounded-sm), high contrast active states.",
+    "cards": "Flat background, 1px solid border (border-border), no shadows. Sharp edges.",
+    "badges": "Source tags (Archive, Reddit, etc.) should have 1px solid border, uppercase mono font text-xs, tracking-widest.",
+    "filters": "Use Shadcn Checkbox and Switch for toggles. Keep it minimal and dense.",
+    "glassmorphism": "Avoid glassmorphism. Use Solid Flat Backgrounds for sticky headers to maintain the rigid tech look."
+  },
+  "motion": {
+    "interactions": "Minimalist. Hover states should result in distinct contrast shifts (e.g., hover:bg-neutral-100 hover:text-black). No bouncy transitions."
+  },
+  "accessibility": {
+    "testing_attributes": "All interactive and key informational elements MUST include a data-testid attribute (e.g., data-testid='search-submit-btn', data-testid='filter-ads-toggle').",
+    "contrast": "Maintain WCAG AA compliance. Use deep black (#111) text on off-white (#FAFAFA) backgrounds."
+  },
+  "media": {
+    "image_urls": [
+      {
+        "url": "https://images.unsplash.com/photo-1532456745301-b2c645d8b80d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMG1pbmltYWwlMjBncmlkJTIwcGF0dGVybnxlbnwwfHx8fDE3ODMyMzg2MDd8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Subtle abstract architectural grid",
+        "category": "background_pattern"
+      }
+    ],
+    "icons": "Use lucide-react. Prefer structural, geometric icons (e.g., square-terminal, filter, eye-off, shield-alert)."
+  },
+  "instructions_to_main_agent": [
+    "Set up global typography importing Chivo, IBM Plex Sans, and JetBrains Mono.",
+    "Configure Tailwind with the provided color hex codes and set border radius to 0px or 2px max (rounded-none or rounded-sm).",
+    "Build a 3-column layout: Left (Filters), Center (Results), Right (AI Synthesis & Transparency).",
+    "Create the main Search Bar with instant results feeling (mocked data is fine, but UI must reflect it).",
+    "Implement the Filter Sidebar using Shadcn Switches/Checkboxes for: Ads/SEO, Mainstream Media, Paywalled, AI-Generated.",
+    "Implement Side-by-Side compare mode to show 'Google Results' vs 'Filtered Results'.",
+    "Implement Anonymous Mode toggle (visually clear with accent color/badge).",
+    "Result items must feature Source Badges (Reddit, HN, Archive) styled cleanly with mono font.",
+    "CRITICAL: Ensure all inputs, buttons, toggles, and major containers have explicit data-testid attributes."
+  ]
+}
