@@ -34,17 +34,21 @@ AI_GENERATED_LIKELY = {
 }
 
 
-def apply_filters(results: List[Dict[str, Any]], toggles: Dict[str, bool]) -> Dict[str, Any]:
+def apply_filters(results: List[Dict[str, Any]], toggles: Dict[str, bool], custom_blocklist: List[str] = None) -> Dict[str, Any]:
     """Return {kept, filtered, filter_stats}."""
     kept = []
     filtered = []
-    stats = {"ads": 0, "seo_farms": 0, "mainstream": 0, "paywalled": 0, "ai_generated": 0}
+    stats = {"ads": 0, "seo_farms": 0, "mainstream": 0, "paywalled": 0, "ai_generated": 0, "custom": 0}
+    custom = {d.lower().strip().replace("www.", "") for d in (custom_blocklist or []) if d.strip()}
 
     for r in results:
         domain = (r.get("domain") or "").lower()
         reason = None
 
-        if toggles.get("hide_ads", True):
+        if custom and any(domain == c or domain.endswith("." + c) for c in custom):
+            reason = "custom"
+            stats["custom"] += 1
+        if not reason and toggles.get("hide_ads", True):
             if r.get("is_ad") or domain in AD_NETWORKS:
                 reason = "ads"
                 stats["ads"] += 1

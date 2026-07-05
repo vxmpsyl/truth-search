@@ -1,0 +1,35 @@
+{
+  "summary": "Iteration 2 smoke-tested: backend search filters by enabled_sources, custom_blocklist filters into filter_stats.custom, new sources stackexchange/github return results (lobsters silent-empty), /api/compare accepts new fields, bookmarks list OK, synthesize SSE streams. Frontend: cozy cream theme renders, Settings drawer opens with all theme/density/font testids, midnight theme visibly swaps bg (cream->dark), blocklist add/remove works, source toggles present, /newtab renders with Vault + Community pulse + search input, search page results-list renders, compare-mode-toggle shows AD-labeled mainstream pane.",
+  "tested_scope": ["backend", "frontend", "integration"],
+  "passed": [
+    "POST /api/search enabled_sources=['duckduckgo','wikipedia'] returns only those 2 by_source keys",
+    "POST /api/search custom_blocklist=['stackoverflow.com'] -> filter_stats.custom=8, filter_reason=custom on SO items",
+    "POST /api/search enabled_sources=['stackexchange','github'] returns results (stackexchange=8, github=6)",
+    "POST /api/compare accepts custom_blocklist + enabled_sources, returns mainstream+unearth+filter_stats",
+    "GET /api/bookmarks returns list",
+    "POST /api/synthesize streams SSE (data: chunks received)",
+    "Landing / renders cream theme (bg rgb(251,247,240)), Fraunces serif visible",
+    "settings-btn opens drawer; theme-cream/theme-paper/theme-midnight all present",
+    "Clicking theme-midnight visually swaps bg from cream to dark rgb(20,19,26)",
+    "density-cozy/compact + font-small/medium/large chips all present",
+    "blocklist-input + blocklist-add-btn adds an item (blocklist-item); blocklist-remove-btn removes it",
+    "source-toggle-reddit, show-synthesis-toggle, show-filtered-toggle, anonymous-toggle all present",
+    "/newtab route renders greeting + Vault + Community pulse + search input",
+    "Search page (/search?q=python) shows results-list and by_source counts",
+    "compare-mode-toggle enables mainstream pane with AD-labeled item visible"
+  ],
+  "failed": [
+    {
+      "area": "backend/search_sources.search_lobsters",
+      "issue": "Lobsters source returns 0 results for both 'rust programming' and 'security'. Function silently returns [] on any exception, so cannot tell if API is unreachable or returning empty. Not a blocker (source is optional), but the 'new sources: lobsters' claim is unverified.",
+      "evidence": "curl POST /api/search enabled_sources=['lobsters'] q='security' -> by_source.lobsters=[] (0 items); q='rust programming' -> 0 items",
+      "priority": "LOW"
+    }
+  ],
+  "action_items": [
+    "Optional: investigate lobste.rs API — likely rate-limited/blocked from server or User-Agent rejected. Consider logging exceptions in search_lobsters instead of silent except: return []."
+  ],
+  "success_rate": {"backend": "95%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

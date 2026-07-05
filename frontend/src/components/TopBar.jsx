@@ -1,50 +1,62 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { EyeOff, BookmarkCheck, Search as SearchIcon } from "lucide-react";
+import { EyeOff, BookmarkCheck, Search as SearchIcon, Settings, LayoutGrid } from "lucide-react";
+import SettingsDrawer from "@/components/SettingsDrawer";
+import { useSettings } from "@/lib/settings";
 import { TID } from "@/lib/testIds";
 
-export default function TopBar({ anonymous, setAnonymous, showAnonToggle = true }) {
+export default function TopBar() {
+  const { settings, update } = useSettings();
+  const [openSettings, setOpenSettings] = useState(false);
   const loc = useLocation();
-  const onSearchPage = loc.pathname.startsWith("/search");
 
   return (
-    <header className="border-b border-neutral-200 bg-white sticky top-0 z-30">
+    <header className="sticky top-0 z-30 backdrop-blur-md" style={{ background: "color-mix(in srgb, var(--u-bg) 82%, transparent)", borderBottom: "1px solid var(--u-border)" }}>
       <div className="max-w-[1400px] mx-auto flex items-center justify-between px-6 py-3">
-        <Link to="/" data-testid={TID.navHome} className="flex items-center gap-2 group">
-          <div className="w-8 h-8 border border-black flex items-center justify-center bg-black text-white group-hover:bg-white group-hover:text-black transition-colors">
+        <Link to="/" data-testid={TID.navHome} className="flex items-center gap-2.5 group">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center u-accent-bg text-white transition-transform group-hover:rotate-[-6deg]">
             <SearchIcon size={16} />
           </div>
-          <div className="font-display font-black text-lg tracking-tight">UNEARTH</div>
-          <div className="font-mono text-[10px] text-neutral-500 uppercase tracking-widest border-l border-neutral-300 pl-2 ml-1 hidden sm:block">
-            deep search · no ads · no censors
+          <div>
+            <div className="font-serif-display font-black text-lg leading-none">Unearth</div>
+            <div className="font-mono text-[9px] uppercase tracking-widest u-muted mt-0.5 hidden sm:block">
+              deep search · no ads · yours
+            </div>
           </div>
         </Link>
 
         <nav className="flex items-center gap-2">
-          {showAnonToggle && (
-            <button
-              onClick={() => setAnonymous(!anonymous)}
-              data-testid={TID.anonymousToggle}
-              className={`font-mono text-[11px] uppercase tracking-widest border px-3 py-1.5 flex items-center gap-2 transition-colors ${
-                anonymous
-                  ? "bg-[#F4A261] text-black border-black"
-                  : "bg-white text-black border-neutral-300 hover:border-black"
-              }`}
-            >
-              <EyeOff size={12} />
-              {anonymous ? "ANON: ON" : "ANON: OFF"}
-            </button>
-          )}
           <Link
-            to="/bookmarks"
-            data-testid={TID.navBookmarks}
-            className="font-mono text-[11px] uppercase tracking-widest border border-neutral-300 hover:border-black px-3 py-1.5 flex items-center gap-2 bg-white"
+            to="/newtab"
+            className={`btn-cozy ${loc.pathname === "/newtab" ? "u-surface-2" : ""}`}
+            title="New tab page"
           >
-            <BookmarkCheck size={12} />
-            Vault
+            <LayoutGrid size={13} />
+            <span className="hidden sm:inline">New Tab</span>
           </Link>
+          <button
+            onClick={() => update({ anonymous: !settings.anonymous })}
+            data-testid={TID.anonymousToggle}
+            className={`btn-cozy ${settings.anonymous ? "u-accent-soft u-border-strong" : ""}`}
+            style={settings.anonymous ? { background: "var(--u-accent-soft)", borderColor: "var(--u-border-strong)" } : {}}
+          >
+            <EyeOff size={13} />
+            <span className="hidden sm:inline">{settings.anonymous ? "Anon on" : "Anon off"}</span>
+          </button>
+          <Link to="/bookmarks" data-testid={TID.navBookmarks} className="btn-cozy">
+            <BookmarkCheck size={13} />
+            <span className="hidden sm:inline">Vault</span>
+          </Link>
+          <button
+            onClick={() => setOpenSettings(true)}
+            data-testid={TID.settingsBtn}
+            className="btn-cozy"
+          >
+            <Settings size={13} />
+          </button>
         </nav>
       </div>
+      <SettingsDrawer open={openSettings} onClose={() => setOpenSettings(false)} />
     </header>
   );
 }

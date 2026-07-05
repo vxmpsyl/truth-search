@@ -231,22 +231,110 @@ async def search_mainstream(client: httpx.AsyncClient, q: str) -> List[Dict[str,
     return results
 
 
-async def aggregate_search(q: str) -> Dict[str, Any]:
-    async with httpx.AsyncClient(timeout=TIMEOUT, follow_redirects=True) as client:
-        tasks = [
-            search_duckduckgo(client, q),
-            search_wikipedia(client, q),
-            search_reddit(client, q),
-            search_hackernews(client, q),
-            search_arxiv(client, q),
-            search_archive(client, q),
-        ]
-        ddg, wiki, reddit, hn, arxiv, archive = await asyncio.gather(*tasks)
+async def search_lobsters(client: httpx.AsyncClient, q: str) -> List[Dict[str, Any]]:
+    """Lobsters — tech-focused link aggregator, higher signal than HN for niche topics."""
+    try:
+        r = await client.get(
+            "https://lobste.rs/search.json",
+            params={"q": q, "what": "stories", "order": "relevance"},
+            headers={"User-Agent": BROWSER_UA},
+        )
+        data = r.json() if r.status_code == 200 else []
+        results = []
+        for hit in (data if isinstance(data, list) else [])[:8]:
+            title = hit.get("title", "")
+            url = hit.get("url") or hit.get("short_id_url", "")
+            tags = hit.get("tags", [])
+            score = hit.get("score", 0)
+            results.append({
+                "title": title,
+                "url": url,
+                "snippet": (hit.get("description_plain") or f"Lobsters · tagged {', '.join(tags)} · {score} points")[:280],
+                "source": "Lobsters",
+                "domain": _domain(url) or "lobste.rs",
+                "meta": {"tags": tags, "score": score},
+            })
+        return results
+    except Exception:
+        return []
 
-    return {
-        "all": ddg + wiki + reddit + hn + arxiv + archive,
-        "by_source": {
-            "duckduckgo": ddg, "wikipedia": wiki, "reddit": reddit,
-            "hackernews": hn, "arxiv": arxiv, "archive": archive,
-        },
-    }
+
+async def search_stackexchange(client: httpx.AsyncClient, q: str) -> List[Dict[str, Any]]:
+    """StackExchange full-network search — deep technical Q&A."""
+    try:
+        r = await client.get(
+            "https://api.stackexchange.com/2.3/search/advanced",
+            params={"order": "desc", "sort": "relevance", "q": q, "site": "stackoverflow", "pagesize": 8},
+        )
+        data = r.json()
+        results = []
+        for item in data.get("items", [])[:8]:
+            title = html.unescape(item.get("title", ""))
+            url = item.get("link", "")
+            score = item.get("score", 0)
+            answers = item.get("answer_count", 0)
+            tags = item.get("tags", [])
+            results.append({
+                "title": title,
+                "url": url,
+                "snippet": f"StackOverflow · {score} votes · {answers} answers · tagged {', '.join(tags[:4])}",
+                "source": "StackExchange",
+                "domain": "stackoverflow.com",
+                "meta": {"score": score, "answers": answers},
+            })
+        return results
+    except Exception:
+        return []
+
+
+async def search_github(client: httpx.AsyncClient, q: str) -> List[Dict[str, Any]]:
+    """GitHub repositories — code, tools, research the mainstream ignores."""
+    try:
+        r = await client.get(
+            "https://api.github.com/search/repositories",
+            params={"q": q, "sort": "stars", "order": "desc", "per_page": 6},
+            headers={"Accept": "application/vnd.github+json", "User-Agent": BROWSER_UA},
+        )
+        data = r.json()
+        results = []
+        for item in data.get("items", [])[:6]:
+            title = item.get("full_name", "")
+            url = item.get("html_url", "")
+            desc = item.get("description") or ""
+            stars = item.get("stargazers_count", 0)
+            lang = item.get("language") or ""
+            results.append({
+                "title": title,
+                "url": url,
+                "snippet": (desc or "GitHub repository")[:280],
+                "source": "GitHub",
+                "domain": "github.com",
+                "meta": {"stars": stars, "language": lang},
+            })
+        return results
+    except Exception:
+        return []
+
+
+SOURCE_MAP = {
+    "duckduckgo": search_duckduckgo,
+    "wikipedia": search_wikipedia,
+    "reddit": search_reddit,
+    "hackernews": search_hackernews,
+    "arxiv": search_arxiv,
+    "archive": search_archive,
+    "lobsters": search_lobsters,
+    "stackexchange": search_stackexchange,
+    "github": search_github,
+}
+
+
+async def aggregate_search(q: str, enabled_sources: List[str] = None) -> Dict[str, Any]:
+    keys = [k for k in SOURCE_MAP.keys() if (enabled_sources is None or k in enabled_sources)]
+    async with httpx.AsyncClient(timeout=TIMEOUT, follow_redirects=True) as client:
+        results_list = await asyncio.gather(*[SOURCE_MAP[k](client, q) for k in keys])
+    by_source = dict(zip(keys, results_list))
+    all_results = []
+    for lst in results_list:
+        all_results.extend(lst)
+    return {"all": all_results, "by_source": by_source}

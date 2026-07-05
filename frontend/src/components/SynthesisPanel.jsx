@@ -9,9 +9,7 @@ export default function SynthesisPanel({ query, results }) {
   const [err, setErr] = useState(null);
 
   const run = () => {
-    setText("");
-    setErr(null);
-    setLoading(true);
+    setText(""); setErr(null); setLoading(true);
     streamSynthesis(
       query,
       results.slice(0, 12),
@@ -22,32 +20,36 @@ export default function SynthesisPanel({ query, results }) {
   };
 
   return (
-    <div data-testid={TID.synthesisPanel} className="border border-neutral-200 bg-white">
-      <div className="border-b border-neutral-200 p-4 flex items-center justify-between">
+    <div data-testid={TID.synthesisPanel} className="card-cozy overflow-hidden">
+      <div className="p-4 flex items-center justify-between" style={{ background: "var(--u-accent-soft)" }}>
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-widest text-[#1D3557]">AI Synthesis</div>
-          <div className="font-display font-black text-base tracking-tight">Uncensored Read</div>
+          <div className="font-mono text-[10px] uppercase tracking-widest u-accent">AI Synthesis</div>
+          <div className="font-serif-display text-lg leading-tight">Uncensored Read</div>
         </div>
         <button
           onClick={run}
           disabled={loading || !results?.length}
           data-testid={TID.synthesizeBtn}
-          className="font-mono text-[10px] uppercase tracking-widest border border-black px-3 py-1.5 bg-black text-white hover:bg-white hover:text-black transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+          className="btn-cozy btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {loading ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+          {loading ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
           {loading ? "Weaving" : "Synthesize"}
         </button>
       </div>
-      <div className="p-4 min-h-[180px] text-sm leading-relaxed text-neutral-800 whitespace-pre-wrap">
+      <div className="p-4 min-h-[160px] text-sm leading-relaxed whitespace-pre-wrap" style={{ color: "var(--u-text)" }}>
         {text || (
-          <div className="text-neutral-400 font-mono text-xs">
+          <div className="u-muted italic text-sm">
             {results?.length
-              ? "Click Synthesize to have Claude read all sources and surface what mainstream engines suppress."
+              ? "Tap Synthesize — Claude reads every source and surfaces the story mainstream engines flatten."
               : "Run a search first."}
           </div>
         )}
         {loading && <span className="blink font-mono">▊</span>}
-        {err && <div className="mt-2 border border-[#E63946] text-[#E63946] p-2 font-mono text-xs">{err}</div>}
+        {err && (
+          <div className="mt-3 rounded-lg p-3 text-xs" style={{ background: "var(--u-accent-soft)", color: "var(--u-danger)" }}>
+            {err}
+          </div>
+        )}
       </div>
     </div>
   );

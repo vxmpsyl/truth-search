@@ -26,6 +26,25 @@ export const TID = {
   sourceFilterArchive: "source-filter-archive",
   sourceFilterWikipedia: "source-filter-wikipedia",
 
+  // Settings
+  settingsBtn: "settings-btn",
+  settingsDrawer: "settings-drawer",
+  themeCream: "theme-cream",
+  themePaper: "theme-paper",
+  themeMidnight: "theme-midnight",
+  densityCozy: "density-cozy",
+  densityCompact: "density-compact",
+  fontSmall: "font-small",
+  fontMedium: "font-medium",
+  fontLarge: "font-large",
+  blocklistInput: "blocklist-input",
+  blocklistAdd: "blocklist-add-btn",
+  blocklistItem: "blocklist-item",
+  blocklistRemove: "blocklist-remove-btn",
+  sourceToggle: "source-toggle",
+  showSynthesisToggle: "show-synthesis-toggle",
+  showFilteredToggle: "show-filtered-toggle",
+
   // Bookmarks
   bookmarksList: "bookmarks-list",
   bookmarkDelete: "bookmark-delete",

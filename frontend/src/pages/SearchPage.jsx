@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Search, Loader2, Bookmark, Columns, X } from "lucide-react";
+import { Search, Loader2, Bookmark, Columns } from "lucide-react";
 import { toast } from "sonner";
 import TopBar from "@/components/TopBar";
 import FilterSidebar from "@/components/FilterSidebar";
@@ -8,21 +8,14 @@ import ResultCard from "@/components/ResultCard";
 import SynthesisPanel from "@/components/SynthesisPanel";
 import FilteredPanel from "@/components/FilteredPanel";
 import { runSearch, runCompare, saveBookmark } from "@/lib/api";
+import { useSettings } from "@/lib/settings";
 import { TID } from "@/lib/testIds";
 
-const DEFAULT_FILTERS = {
-  hide_ads: true,
-  hide_seo_farms: true,
-  hide_mainstream: false,
-  hide_paywalled: false,
-  hide_ai_generated: false,
-};
-
-export default function SearchPage({ anonymous, setAnonymous }) {
-  const [params, setParams] = useSearchParams();
+export default function SearchPage() {
+  const { settings } = useSettings();
+  const [params] = useSearchParams();
   const q = params.get("q") || "";
   const [input, setInput] = useState(q);
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [data, setData] = useState(null);
   const [compareData, setCompareData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -36,16 +29,17 @@ export default function SearchPage({ anonymous, setAnonymous }) {
     if (!q) return;
     setLoading(true);
     setCompareData(null);
-    runSearch(q, filters, anonymous)
+    runSearch(q, settings.filters, settings.anonymous, settings.customBlocklist, settings.enabledSources)
       .then(setData)
       .catch((e) => toast.error("Search failed: " + e.message))
       .finally(() => setLoading(false));
-  }, [q, JSON.stringify(filters), anonymous]);
+  }, [q, JSON.stringify(settings.filters), settings.anonymous, JSON.stringify(settings.customBlocklist), JSON.stringify(settings.enabledSources)]);
 
   useEffect(() => {
     if (!compareMode || !q) return;
-    runCompare(q, filters).then(setCompareData).catch(() => {});
-  }, [compareMode, q, JSON.stringify(filters)]);
+    runCompare(q, settings.filters, settings.customBlocklist, settings.enabledSources)
+      .then(setCompareData).catch(() => {});
+  }, [compareMode, q, JSON.stringify(settings.filters), JSON.stringify(settings.customBlocklist)]);
 
   const submit = (e) => {
     e?.preventDefault();
@@ -55,7 +49,7 @@ export default function SearchPage({ anonymous, setAnonymous }) {
 
   const bookmark = async () => {
     try {
-      await saveBookmark({ query: q, filters });
+      await saveBookmark({ query: q, filters: settings.filters });
       toast.success("Saved to Vault");
     } catch (e) { toast.error("Save failed"); }
   };
@@ -74,28 +68,22 @@ export default function SearchPage({ anonymous, setAnonymous }) {
   }, [data, sourceFilter]);
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
-      <TopBar anonymous={anonymous} setAnonymous={setAnonymous} />
+    <div className="min-h-screen u-bg">
+      <TopBar />
 
-      {/* Search bar row */}
-      <div className="border-b border-neutral-200 bg-white sticky top-[57px] z-20">
+      <div className="border-b u-border" style={{ borderColor: "var(--u-border)", background: "color-mix(in srgb, var(--u-bg) 88%, transparent)" }}>
         <div className="max-w-[1400px] mx-auto px-6 py-4 flex items-center gap-3">
-          <form onSubmit={submit} className="flex-1 flex items-stretch border border-black bg-white">
-            <div className="flex items-center pl-3 pr-2 border-r border-neutral-300">
-              <Search size={16} />
-            </div>
+          <form onSubmit={submit} className="flex-1 flex items-stretch gap-2 p-1.5 rounded-2xl u-surface" style={{ border: "1px solid var(--u-border-strong)" }}>
+            <div className="flex items-center pl-3 pr-2"><Search size={16} className="u-muted" /></div>
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               data-testid={TID.heroSearchInput}
-              className="flex-1 px-3 py-2.5 outline-none font-display bg-transparent"
+              className="flex-1 px-2 py-2 outline-none font-serif-display text-base bg-transparent"
               placeholder="Refine your search..."
+              style={{ color: "var(--u-text)" }}
             />
-            <button
-              type="submit"
-              data-testid={TID.heroSearchBtn}
-              className="bg-black text-white px-4 font-mono text-[11px] uppercase tracking-widest hover:bg-neutral-800"
-            >
+            <button type="submit" data-testid={TID.heroSearchBtn} className="btn-cozy btn-primary">
               Search
             </button>
           </form>
@@ -103,43 +91,40 @@ export default function SearchPage({ anonymous, setAnonymous }) {
           <button
             onClick={() => setCompareMode(!compareMode)}
             data-testid={TID.compareToggle}
-            className={`font-mono text-[10px] uppercase tracking-widest border px-3 py-2 flex items-center gap-1.5 ${
-              compareMode ? "bg-[#1D3557] text-white border-[#1D3557]" : "border-neutral-300 hover:border-black bg-white"
-            }`}
+            className={`btn-cozy ${compareMode ? "btn-primary" : ""}`}
+            style={compareMode ? { background: "var(--u-blue)", borderColor: "var(--u-blue)", color: "white" } : {}}
           >
-            <Columns size={12} />
+            <Columns size={13} />
             Compare
           </button>
-          <button
-            onClick={bookmark}
-            data-testid={TID.bookmarkBtn}
-            disabled={!q}
-            className="font-mono text-[10px] uppercase tracking-widest border border-neutral-300 hover:border-black bg-white px-3 py-2 flex items-center gap-1.5 disabled:opacity-40"
-          >
-            <Bookmark size={12} />
-            Save
+          <button onClick={bookmark} disabled={!q} data-testid={TID.bookmarkBtn} className="btn-cozy disabled:opacity-40">
+            <Bookmark size={13} />
+            <span className="hidden sm:inline">Save</span>
           </button>
         </div>
 
         {data && !loading && (
-          <div className="max-w-[1400px] mx-auto px-6 pb-3 flex items-center gap-4 font-mono text-[10px] uppercase tracking-widest text-neutral-500">
-            <span><span className="text-black font-bold">{data.total_kept}</span> surfaced</span>
-            <span className="text-neutral-300">·</span>
-            <span><span className="text-[#E63946] font-bold">{data.total_filtered}</span> filtered</span>
-            <span className="text-neutral-300">·</span>
-            <span>{anonymous ? "◉ anon" : "○ logged"}</span>
+          <div className="max-w-[1400px] mx-auto px-6 pb-3 flex items-center gap-4 font-mono text-[10px] uppercase tracking-widest u-muted">
+            <span><span className="u-text font-bold">{data.total_kept}</span> surfaced</span>
+            <span className="opacity-40">·</span>
+            <span style={{ color: "var(--u-danger)" }} className="font-bold">{data.total_filtered}</span>
+            <span>filtered</span>
+            <span className="opacity-40">·</span>
+            <span>{settings.anonymous ? "anon on" : "logged"}</span>
+            {settings.customBlocklist.length > 0 && (
+              <>
+                <span className="opacity-40">·</span>
+                <span>{settings.customBlocklist.length} custom blocks</span>
+              </>
+            )}
           </div>
         )}
       </div>
 
-      {/* Main grid */}
-      <div className="max-w-[1400px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-120px)]">
-          {/* Left filters */}
+      <div className="max-w-[1400px] mx-auto p-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-3">
             <FilterSidebar
-              filters={filters}
-              setFilters={setFilters}
               stats={data?.filter_stats}
               sourceFilter={sourceFilter}
               setSourceFilter={setSourceFilter}
@@ -147,51 +132,37 @@ export default function SearchPage({ anonymous, setAnonymous }) {
             />
           </div>
 
-          {/* Center results */}
-          <div className={`${compareMode ? "lg:col-span-5" : "lg:col-span-6"} border-r border-neutral-200 p-6`}>
+          <div className={`${compareMode ? "lg:col-span-5" : "lg:col-span-6"}`}>
             {loading && (
-              <div className="flex items-center gap-2 text-sm text-neutral-500 font-mono">
-                <Loader2 size={14} className="animate-spin" /> Querying 6 sources in parallel...
+              <div className="flex items-center gap-2 text-sm u-muted font-mono">
+                <Loader2 size={14} className="animate-spin" /> Querying {settings.enabledSources.length} sources...
               </div>
             )}
-
             {!loading && data && (
-              <div>
-                <div className="font-mono text-[10px] uppercase tracking-widest text-neutral-500 mb-4">
+              <>
+                <div className="font-mono text-[10px] uppercase tracking-widest u-muted mb-4">
                   Results · {visibleResults.length} shown
                 </div>
-                {compareMode && compareData && (
-                  <div className="mb-4 border border-[#1D3557] bg-[#1D3557]/5 p-3">
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-[#1D3557]">
-                      Unearth Feed
-                    </div>
-                    <div className="text-xs text-neutral-600 mt-1">
-                      Compare mode active. See mainstream-style results in the right panel →
-                    </div>
-                  </div>
-                )}
                 <div data-testid={TID.resultsList} className="space-y-3">
-                  {visibleResults.map((r, i) => (
-                    <ResultCard key={i} item={r} index={i + 1} />
-                  ))}
+                  {visibleResults.map((r, i) => <ResultCard key={i} item={r} index={i + 1} />)}
                   {visibleResults.length === 0 && (
-                    <div className="text-sm text-neutral-500 font-mono border border-dashed border-neutral-300 p-8 text-center">
-                      No results after filters. Try loosening filters.
+                    <div className="card-cozy p-10 text-center">
+                      <div className="font-serif-display text-lg mb-1">Nothing to show</div>
+                      <div className="text-sm u-muted">Loosen your filters or try a broader query.</div>
                     </div>
                   )}
                 </div>
-              </div>
+              </>
             )}
           </div>
 
-          {/* Right panel */}
-          <div className={`${compareMode ? "lg:col-span-4" : "lg:col-span-3"} p-6 space-y-4`}>
+          <div className={`${compareMode ? "lg:col-span-4" : "lg:col-span-3"} space-y-4`}>
             {compareMode && compareData ? (
               <MainstreamPane data={compareData} />
             ) : (
               <>
-                <SynthesisPanel query={q} results={data?.results || []} />
-                <FilteredPanel filtered={data?.filtered_out || []} stats={data?.filter_stats} />
+                {settings.showSynthesis && <SynthesisPanel query={q} results={data?.results || []} />}
+                {settings.showFiltered && <FilteredPanel filtered={data?.filtered_out || []} stats={data?.filter_stats} />}
               </>
             )}
           </div>
@@ -203,28 +174,30 @@ export default function SearchPage({ anonymous, setAnonymous }) {
 
 function MainstreamPane({ data }) {
   return (
-    <div className="border border-neutral-200 bg-white">
-      <div className="border-b border-neutral-200 p-4">
-        <div className="font-mono text-[10px] uppercase tracking-widest text-[#E63946]">Mainstream Feed</div>
-        <div className="font-display font-black text-base tracking-tight">What Google would show you</div>
+    <div className="card-cozy overflow-hidden">
+      <div className="p-4 border-b u-border" style={{ background: "var(--u-accent-soft)" }}>
+        <div className="font-mono text-[10px] uppercase tracking-widest" style={{ color: "var(--u-danger)" }}>Mainstream Feed</div>
+        <div className="font-serif-display text-lg">What Google would show</div>
+        <div className="text-xs u-muted mt-1">{data.mainstream.filter(r => r.is_ad).length} ads · {data.mainstream.length - data.mainstream.filter(r => r.is_ad).length} results</div>
       </div>
-      <div className="divide-y divide-neutral-100 max-h-[calc(100vh-260px)] overflow-y-auto">
+      <div className="max-h-[calc(100vh-260px)] overflow-y-auto">
         {data.mainstream.map((r, i) => (
           <a
             key={i}
             href={r.url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`block p-4 hover:bg-neutral-50 ${r.is_ad ? "bg-[#E63946]/5 border-l-4 border-[#E63946]" : ""}`}
+            className="block p-4 border-b u-border last:border-b-0 hover:u-surface-2"
+            style={r.is_ad ? { background: "color-mix(in srgb, var(--u-danger) 8%, transparent)" } : {}}
           >
             <div className="flex items-center gap-2 mb-1">
               {r.is_ad && (
-                <span className="font-mono text-[9px] uppercase tracking-widest bg-[#E63946] text-white px-1.5 py-0.5">AD</span>
+                <span className="rounded-full px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest" style={{ background: "var(--u-danger)", color: "white" }}>AD</span>
               )}
-              <span className="font-mono text-[10px] text-neutral-500 truncate">{r.domain}</span>
+              <span className="font-mono text-[10px] u-muted truncate">{r.domain}</span>
             </div>
-            <div className="font-display text-sm leading-snug">{r.title}</div>
-            <div className="text-xs text-neutral-600 mt-1 line-clamp-2">{r.snippet}</div>
+            <div className="font-serif-display text-sm leading-snug">{r.title}</div>
+            <div className="text-xs u-muted mt-1 line-clamp-2">{r.snippet}</div>
           </a>
         ))}
       </div>

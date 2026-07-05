@@ -5,13 +5,13 @@ export const API = `${BACKEND_URL}/api`;
 
 export const api = axios.create({ baseURL: API });
 
-export async function runSearch(query, filters, anonymous) {
-  const { data } = await api.post("/search", { query, filters, anonymous });
+export async function runSearch(query, filters, anonymous, customBlocklist, enabledSources) {
+  const { data } = await api.post("/search", { query, filters, anonymous, custom_blocklist: customBlocklist || [], enabled_sources: enabledSources || null });
   return data;
 }
 
-export async function runCompare(query, filters) {
-  const { data } = await api.post("/compare", { query, filters });
+export async function runCompare(query, filters, customBlocklist, enabledSources) {
+  const { data } = await api.post("/compare", { query, filters, custom_blocklist: customBlocklist || [], enabled_sources: enabledSources || null });
   return data;
 }
 

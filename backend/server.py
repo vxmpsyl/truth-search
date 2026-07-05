@@ -41,6 +41,8 @@ class SearchRequest(BaseModel):
     query: str
     filters: FilterToggles = Field(default_factory=FilterToggles)
     anonymous: bool = False
+    custom_blocklist: List[str] = Field(default_factory=list)
+    enabled_sources: Optional[List[str]] = None
 
 
 class SynthRequest(BaseModel):
@@ -73,8 +75,8 @@ async def search(req: SearchRequest):
     if not req.query.strip():
         raise HTTPException(400, "query required")
 
-    agg = await aggregate_search(req.query)
-    filtered = apply_filters(agg["all"], req.filters.model_dump())
+    agg = await aggregate_search(req.query, req.enabled_sources)
+    filtered = apply_filters(agg["all"], req.filters.model_dump(), req.custom_blocklist)
 
     # Log query only if not anonymous
     if not req.anonymous:
@@ -108,8 +110,8 @@ async def compare(req: SearchRequest):
     async with httpx.AsyncClient(timeout=TIMEOUT, follow_redirects=True) as c:
         mainstream = await search_mainstream(c, req.query)
 
-    agg = await aggregate_search(req.query)
-    filtered = apply_filters(agg["all"], req.filters.model_dump())
+    agg = await aggregate_search(req.query, req.enabled_sources)
+    filtered = apply_filters(agg["all"], req.filters.model_dump(), req.custom_blocklist)
 
     return {
         "query": req.query,

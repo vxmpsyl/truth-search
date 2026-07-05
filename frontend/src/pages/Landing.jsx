@@ -1,18 +1,19 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, ArrowRight } from "lucide-react";
+import { Search, ArrowRight, Layers, Shield, Sparkles } from "lucide-react";
 import TopBar from "@/components/TopBar";
 import { TID } from "@/lib/testIds";
 
 const EXAMPLES = [
   "COVID-19 lab leak evidence",
-  "cold fusion breakthroughs 2025",
-  "seed oils inflammation research",
+  "cold fusion 2025 breakthroughs",
+  "seed oils inflammation",
   "Havana syndrome causes",
-  "Ivermectin clinical trials",
+  "Ivermectin trials data",
+  "MK-Ultra declassified files",
 ];
 
-export default function Landing({ anonymous, setAnonymous }) {
+export default function Landing() {
   const [q, setQ] = useState("");
   const navigate = useNavigate();
 
@@ -23,34 +24,32 @@ export default function Landing({ anonymous, setAnonymous }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex flex-col">
-      <TopBar anonymous={anonymous} setAnonymous={setAnonymous} />
-
-      <main className="flex-1 relative overflow-hidden">
-        <div className="absolute inset-0 grid-bg opacity-60 pointer-events-none" />
-        <div className="max-w-[1100px] mx-auto px-6 pt-24 pb-16 relative">
-          <div className="font-mono text-[11px] uppercase tracking-[0.3em] text-neutral-500 mb-6 flex items-center gap-3">
-            <span className="w-8 h-px bg-neutral-400" />
-            v1.0 · index-004 · Feb 2026
+    <div className="min-h-screen u-bg">
+      <TopBar />
+      <main className="relative overflow-hidden">
+        <div className="absolute inset-0 grain opacity-70 pointer-events-none" />
+        <div className="max-w-[1000px] mx-auto px-6 pt-20 pb-20 relative">
+          <div className="inline-flex items-center gap-2 chip mb-8">
+            <span className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--u-green)" }} />
+            9 sources · v1.1 · Feb 2026
           </div>
 
-          <h1 className="font-display font-black text-5xl sm:text-6xl lg:text-7xl tracking-tight leading-[0.95] max-w-4xl">
+          <h1 className="font-serif-display text-5xl sm:text-6xl lg:text-7xl leading-[1.02] max-w-4xl">
             Search what<br />
-            <span className="bg-black text-white px-2 -mx-2">the algorithm</span><br />
-            doesn't want you to.
+            <span className="italic" style={{ color: "var(--u-accent)" }}>the algorithm</span> would rather<br />
+            you never find.
           </h1>
 
-          <p className="mt-8 text-neutral-600 text-lg max-w-2xl leading-relaxed">
-            Unearth queries the raw internet — Reddit threads, Hacker News, arXiv preprints,
-            Archive.org, forums, Wikipedia — then <span className="text-black font-medium">strips
-            out ads, SEO farms, and paywalled gatekeepers</span>. What's left is the buried,
-            unfiltered signal.
+          <p className="mt-8 text-lg max-w-2xl leading-relaxed" style={{ color: "var(--u-muted)" }}>
+            Unearth queries nine corners of the raw internet — Reddit, Hacker News, arXiv, Archive.org,
+            Wikipedia, Lobsters, Stack Overflow, GitHub, DuckDuckGo — then strips out ads, SEO farms,
+            paywalls, and anything <em>you</em> tell it to.
           </p>
 
           <form onSubmit={submit} className="mt-10">
-            <div className="flex items-stretch border-2 border-black bg-white">
-              <div className="flex items-center pl-4 pr-3 border-r border-black">
-                <Search size={20} />
+            <div className="flex items-stretch gap-2 p-2 rounded-3xl u-surface" style={{ border: "1px solid var(--u-border-strong)", boxShadow: "0 20px 60px -30px rgba(0,0,0,0.15)" }}>
+              <div className="flex items-center pl-4 pr-2">
+                <Search size={20} style={{ color: "var(--u-muted)" }} />
               </div>
               <input
                 type="text"
@@ -58,27 +57,28 @@ export default function Landing({ anonymous, setAnonymous }) {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Type a query the establishment would rather bury..."
                 data-testid={TID.heroSearchInput}
-                className="flex-1 px-4 py-5 text-lg font-display outline-none bg-transparent placeholder:text-neutral-400"
+                className="flex-1 px-2 py-4 text-lg font-serif-display outline-none bg-transparent"
+                style={{ color: "var(--u-text)" }}
                 autoFocus
               />
               <button
                 type="submit"
                 data-testid={TID.heroSearchBtn}
-                className="bg-black text-white px-6 flex items-center gap-2 hover:bg-neutral-800 font-display font-normal text-base"
+                className="btn-cozy btn-primary !px-6 !py-3 !rounded-2xl"
               >
                 Excavate
-                <ArrowRight size={18} />
+                <ArrowRight size={16} />
               </button>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-500 mr-1">Try:</span>
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-widest u-muted mr-1">Try:</span>
               {EXAMPLES.map((ex) => (
                 <button
                   key={ex}
                   type="button"
-                  onClick={() => { setQ(ex); navigate(`/search?q=${encodeURIComponent(ex)}`); }}
-                  className="font-mono text-[11px] border border-neutral-300 hover:border-black bg-white px-2.5 py-1 hover:bg-black hover:text-white transition-colors"
+                  onClick={() => navigate(`/search?q=${encodeURIComponent(ex)}`)}
+                  className="chip hover:chip-active"
                 >
                   {ex}
                 </button>
@@ -86,27 +86,24 @@ export default function Landing({ anonymous, setAnonymous }) {
             </div>
           </form>
 
-          <div className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-0 border-t border-neutral-200">
+          <div className="mt-24 grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
-              { n: "01", label: "Meta-searched", stat: "6 sources", desc: "DuckDuckGo, Wikipedia, Reddit, HN, arXiv, Archive.org — queried in parallel." },
-              { n: "02", label: "Filtered", stat: "80+ domains", desc: "Ad networks, SEO mills, paywalled gatekeepers, AI content farms — blocked by default." },
-              { n: "03", label: "Synthesized", stat: "Claude Sonnet 4.6", desc: "AI reads all raw sources and surfaces the contradictions mainstream engines flatten." },
-            ].map((f) => (
-              <div key={f.n} className="p-6 border-r border-b border-neutral-200 last:border-r-0">
-                <div className="font-mono text-[10px] uppercase tracking-widest text-neutral-400">{f.n}</div>
-                <div className="font-display font-black text-3xl tracking-tight mt-2">{f.stat}</div>
-                <div className="font-mono text-[11px] uppercase tracking-widest text-neutral-500 mt-1">{f.label}</div>
-                <div className="text-sm text-neutral-600 mt-3 leading-relaxed">{f.desc}</div>
+              { icon: Layers, stat: "9 sources", label: "Meta-searched", desc: "DDG, Wikipedia, Reddit, HN, arXiv, Archive, Lobsters, StackExchange, GitHub — in parallel." },
+              { icon: Shield, stat: "80+ blocks", label: "Filtered", desc: "Ad networks, SEO mills, paywalls, AI content farms — plus your own custom blocklist." },
+              { icon: Sparkles, stat: "Claude 4.6", label: "Synthesized", desc: "Reads all sources and surfaces contradictions mainstream engines flatten." },
+            ].map((f, i) => (
+              <div key={i} className="card-cozy p-6">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ background: "var(--u-accent-soft)" }}>
+                  <f.icon size={18} className="u-accent" />
+                </div>
+                <div className="font-serif-display text-3xl">{f.stat}</div>
+                <div className="font-mono text-[11px] uppercase tracking-widest u-muted mt-1">{f.label}</div>
+                <div className="text-sm mt-3 leading-relaxed" style={{ color: "var(--u-muted)" }}>{f.desc}</div>
               </div>
             ))}
           </div>
         </div>
       </main>
-
-      <footer className="border-t border-neutral-200 py-4 px-6 font-mono text-[10px] uppercase tracking-widest text-neutral-500 flex justify-between max-w-[1400px] mx-auto w-full">
-        <div>Unearth · anonymous by choice · no trackers</div>
-        <div>{anonymous ? "◉ anon mode active" : "○ standard mode"}</div>
-      </footer>
     </div>
   );
 }
