@@ -19,7 +19,7 @@ function App() {
             <Route path="/newtab" element={<NewTab />} />
           </Routes>
         </BrowserRouter>
-        <Toaster position="bottom-right" theme="light" />
+        <Toaster position="bottom-right" theme="dark" />
       </div>
     </SettingsProvider>
   );

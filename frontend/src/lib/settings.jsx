@@ -3,7 +3,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 const KEY = "unearth-settings-v1";
 
 const DEFAULTS = {
-  theme: "cream", // cream | paper | midnight
+  theme: "midnight", // midnight | cream | paper
   density: "cozy", // cozy | compact
   fontSize: "medium", // small | medium | large
   showSynthesis: true,

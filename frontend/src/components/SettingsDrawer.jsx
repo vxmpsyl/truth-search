@@ -51,9 +51,9 @@ export default function SettingsDrawer({ open, onClose }) {
           <Section icon={Palette} title="Theme">
             <div className="grid grid-cols-3 gap-2">
               {[
+                { k: "midnight", label: "Midnight", tid: TID.themeMidnight, sw: ["#0F1013", "#C8B994"] },
                 { k: "cream", label: "Cream", tid: TID.themeCream, sw: ["#FBF7F0", "#C2410C"] },
                 { k: "paper", label: "Paper", tid: TID.themePaper, sw: ["#F7F7F5", "#1E1E1E"] },
-                { k: "midnight", label: "Midnight", tid: TID.themeMidnight, sw: ["#14131A", "#E9967A"] },
               ].map((t) => (
                 <button
                   key={t.k}
